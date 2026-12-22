@@ -11,13 +11,22 @@ These rules apply to the entire repository.
 - `literature/` contains PDFs, the file catalog, metadata and reading evidence.
 - `doc/` and `paper/references/` retain only legacy-path README pointers; do not recreate parallel workspaces there.
 - `algo/` contains the Unity-implementation coverage path planning algorithm package (specification docs + Unity-free reference code). It documents the current implementation, including its known differences from CONFIRMED decisions.
-- `/home/cyz/vrx_ws` is the authoritative currently runnable ROS 2 / Gazebo / VRX workspace.
+- HRCS uses `~/HRI_ws` as its local runtime workspace. Resolve `src/usv_*` and `asset_lab` links to the research repository's `platform/` before editing. Check the actual installed package prefixes against the source tree. The legacy `~/vrx_ws` and `~/HRI_ws/platform` trees have separate histories.
 
-The two roots have an explicit mapping, but they are not the same Git working tree. Never treat `/home/cyz/vrx_ws` as the GitHub repository root. Map runtime `run_vrx.sh`, `config/`, `custom_wamv/`, `src/`, and `bin/` to their counterparts under `platform/`. Do not synchronize generated or local runtime artifacts such as `build/`, `install/`, `log/`, `.TobiiBridge/`, Whisper model weights, Unity archives, or caches.
+Keep the runtime and research Git trees separate. Identify the workspace and branch a command belongs to before using it. Map legacy runtime changes to the corresponding paths in `platform/` only when relevant. Do not synchronize generated or local runtime artifacts such as `build/`, `install/`, `log/`, `.TobiiBridge/`, Whisper model weights, Unity archives, or caches.
+
+## HRCS 协作与现场检验
+
+- **先接续上轮。** 从现有研究决策、工程合同和最近一次可复现运行找出用户明确认可的范围、尚未认可的部分、当前断点和证据位置。用一句话说清本轮保留什么、只改什么、用户将看到什么。沿用同一平台入口、数据接口和操作台。历史运行、离线回放与独立原型各自标明用途，不拼成一次联调。
+- **按操作员的顺序启动。** 每次本地启动仿真都要让用户同时看到实际 Gazebo 世界和连接同一次运行的操作员 UI，开发期保留可用的界面雏形。确认没有另一套仿真在运行。按真实调用顺序列出工作目录、环境与构建版本、脚本和参数、各步依赖与就绪迹象、操作动作、预期和实际反馈、停止与复现方法。窗口未出现、数据未接通或界面只读时说明限制，不以无头运行、截图或另起演示代替。只停止自己启动的进程。
+- **跟踪一次真实闭环。** 在同一运行内按艇号、仿真时间和观测标识追踪「观测 → 感知 → 决策 → 规划 → 控制 → 再观测」。说明哪条量测改变了什么判断，谁持有控制权，任务如何选择，路径如何交给控制器，艇实际如何运动，以及新观测怎样进入下一轮判断。保持原计划也要能解释依据。涉及人工接管时，展示接管、释放与后续分工。任一环缺失就标出断点，不宣称完整闭环。
+- **由用户检验。** 脚本、测试和指标用于排错、解释与比较。说明证据能证明什么、不能证明什么，必要时补充原理、改进选项及代价。功能是否完成、是否需要改进由用户亲自判断。没有明确反馈时记为待用户检验。不要自设验收门槛，也不要把技术检查结果写成用户结论。
+- **保留可复现增量。** 在已有合同或研究决策中更新持久结论，在运行清单中记录前一基线、本轮差异、源码提交与未提交差异、实际安装版本、场景与配置、随机种子、命令、操作顺序、证据路径及遗留问题。区分用户反馈和建议。复现使用新运行目录，保留原始证据。复用现有索引，避免逐轮复制报告、图片或日志。
+- **核实 Git 与 GitHub。** 先确认真实路径、各仓库分支、远端、未提交和未跟踪内容。按授权范围分支提交本轮相关变更，逐项审查公开范围，核对 GitHub 分支和提交号。分别报告本地变更、已提交和已上传的范围。不要覆盖他人改动、推送无关历史、私有场景、凭据、参与者数据或运行产物。
 
 ## VRX rule
 
-`/home/cyz/vrx_ws/src/vrx` is an independent OSRF VRX Git repository. Do not commit project-specific changes upstream. Reproduce project-specific VRX changes through:
+The VRX checkout in the selected workspace (`~/HRI_ws/src/vrx` for HRCS, `~/vrx_ws/src/vrx` for legacy runs) is an independent OSRF VRX Git repository. Do not commit project-specific changes upstream. Reproduce project-specific VRX changes through:
 
 ```text
 platform/patches/vrx-humble.patch
@@ -38,6 +47,8 @@ idea/研究决策状态.md
 idea/人机协同USV覆盖搜索_研究备忘录.md
 idea/单静止目标_多WAMV传感器融合与路径规划框架.md
 ```
+
+For HRCS, also read `platform/docs/hrcs_current_contract.md` and the runtime `README_START.md` when available. Check which files are actually versioned in the current checkout.
 
 The older idea documents contain historical and candidate material. They are not automatically final research decisions. When they conflict with `idea/研究决策状态.md`, the explicit status in `idea/研究决策状态.md` takes precedence.
 
