@@ -1,0 +1,4 @@
+interface:
+  display_name: "HRCS 操作台文案精简"
+  short_description: "删去中文船舶操作台的常驻教程，保留控制权、量测单位、数据时效和告警"
+  default_prompt: "用 $hrcs-console-copy 精简 HRCS 操作台的常驻文字，保留操作状态、量测单位和告警。"
